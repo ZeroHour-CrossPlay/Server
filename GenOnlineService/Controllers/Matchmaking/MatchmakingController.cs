@@ -75,7 +75,7 @@ namespace GenOnlineService.Controllers
 						List<int> mapIndices = array.Select(x => x.GetInt32()).ToList();
 						UInt32 exe_crc = data["exe_crc"].GetUInt32();
 						UInt32 ini_crc = data["ini_crc"].GetUInt32();
-						EKnownAnticheatID anticheatID = (EKnownAnticheatID)data["anticheat_id"].GetUInt16();
+						EKnownAnticheatID anticheatID = (EKnownAnticheatID)data["anticheat_id"].GetInt32();
 
 						Int64 user_id = TokenHelper.GetUserID(this);
 						EUserSessionType sessionType = TokenHelper.GetSessionType(this);
