@@ -1,6 +1,7 @@
 # Multi-stage build for GeneralsOnline Game Server (.NET 10)
 # Stage 1: Build & Publish
-FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS builder
+# The output is portable, so it is built on the machine's own platform even for an ARM server.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS builder
 
 WORKDIR /src
 
