@@ -1,0 +1,60 @@
+# Runs the game server and its database. Copy .env.example to .env first.
+# The server speaks plain HTTP and expects a reverse proxy to provide HTTPS.
+name: zerohour-crossplay
+
+services:
+  db:
+    image: mariadb:11.8
+    restart: unless-stopped
+    # Small on purpose: the whole database fits into a few megabytes.
+    command: --innodb-buffer-pool-size=64M --performance-schema=OFF --max-connections=60
+    environment:
+      MARIADB_DATABASE: zerohour
+      MARIADB_USER: zerohour
+      MARIADB_PASSWORD: ${DB_PASSWORD:?set it in .env}
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./GenOnlineService/Database_Structure/structure.sql:/docker-entrypoint-initdb.d/structure.sql:ro
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  gameserver:
+    build: .
+    image: zerohour-crossplay-server
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # The server insists on an endpoint called HTTPS; the scheme in the address decides what it speaks.
+      Kestrel__Endpoints__HTTPS__Url: http://0.0.0.0:8001
+      Core__ws_address: ${WS_ADDRESS:?set it in .env}
+      Core__ws_address_insecure: ${WS_ADDRESS:?set it in .env}
+      JwtSettings__Key: ${JWT_KEY:?set it in .env}
+      JwtSettings__Issuer: zerohour-crossplay
+      JwtSettings__Audience: zerohour-crossplay
+      Database__db_host: db
+      Database__db_name: zerohour
+      Database__db_username: zerohour
+      Database__db_password: ${DB_PASSWORD:?set it in .env}
+      Database__db_min_poolsize: 2
+      Database__db_max_poolsize: 40
+      Portal__public_url: ${PUBLIC_URL:?set it in .env}
+      Portal__discord_client_id: ${DISCORD_CLIENT_ID:-}
+      Portal__discord_client_secret: ${DISCORD_CLIENT_SECRET:-}
+      Portal__discord_url: ${DISCORD_URL:-https://discord.com}
+      TURN__key: ${TURN_KEY:-}
+      TURN__token: ${TURN_TOKEN:-}
+      TURN__token_ttl: 14400
+      DOTNET_gcServer: "0"
+    ports:
+      - "${LISTEN:-127.0.0.1:8001}:8001"
+    mem_limit: 400m
+
+volumes:
+  db-data:

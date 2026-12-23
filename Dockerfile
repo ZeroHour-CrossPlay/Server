@@ -1,6 +1,6 @@
 # Multi-stage build for GeneralsOnline Game Server (.NET 10)
 # Stage 1: Build & Publish
-FROM mcr.microsoft.com/dotnet/sdk:10.0-preview-alpine AS builder
+FROM mcr.microsoft.com/dotnet/sdk:10.0-alpine AS builder
 
 WORKDIR /src
 
@@ -15,7 +15,7 @@ WORKDIR /src/GenOnlineService
 RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
 
 # Stage 2: Minimal Runtime
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview-alpine AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 
 # Install native dependencies needed by System.Drawing / crypto if needed
 RUN apk add --no-cache tzdata icu-libs libstdc++

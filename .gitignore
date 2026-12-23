@@ -57,3 +57,5 @@ nunit-*.xml
 */.vs/*
 *.csproj.user
 *.mmdb
+# Local settings with secrets
+.env

@@ -1,3 +1,23 @@
+# ZeroHour CrossPlay server
+
+The online server for [ZeroHour CrossPlay](https://github.com/ZeroHour-CrossPlay/ZeroHour-CrossPlay): lobbies, chat, matchmaking, ratings and statistics. It is based on [GeneralsOnline Services](https://github.com/GeneralsOnlineDevelopmentTeam/Services) and is licensed under the AGPL-3.0 like the original.
+
+What this version adds:
+
+- A login page with Discord, built into the server (`/login`)
+- A Docker Compose setup with the database
+- Almost no load while nobody is online
+
+## Run it with Docker
+
+1. Copy `.env.example` to `.env` and fill it in.
+2. `docker compose up -d --build`
+3. Point a reverse proxy with HTTPS and WebSocket support at `127.0.0.1:8001`. It must set `X-Real-IP` itself and remove any `CF-Connecting-IP` and `X-Forwarded-For` header that visitors send.
+
+The original README follows.
+
+---
+
 # Services
 GeneralsOnline Game Services Code provides RESTful web services which act as a replacement and modernization of the GameSpy functionality found in the original release of Command & Conquer: Generals - Zero Hour
 

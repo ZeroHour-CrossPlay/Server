@@ -397,6 +397,74 @@ namespace Database
 
 #endif
 
+		// Two first logins of the same Discord account at once must not create two accounts.
+		private static readonly SemaphoreSlim s_createUserLock = new SemaphoreSlim(1, 1);
+
+		/// <summary>Finds the account of a Discord user, or creates it on the first login.</summary>
+		public static async Task<User> GetOrCreateDiscordUser(AppDbContext db, long discordId, string discordUsername, string? discordDisplayName)
+		{
+			await s_createUserLock.WaitAsync();
+			try
+			{
+				User? user = await db.Users.FirstOrDefaultAsync(u => u.AccountType == EAccountType.Discord && u.DiscordID == discordId);
+				if (user != null)
+				{
+					return user;
+				}
+
+				string wanted = CleanDisplayName(discordDisplayName);
+				if (wanted.Length == 0)
+				{
+					wanted = CleanDisplayName(discordUsername);
+				}
+				if (wanted.Length == 0)
+				{
+					wanted = "Player";
+				}
+
+				string displayName = wanted;
+				for (int suffix = 2; await db.Users.AnyAsync(u => u.DisplayName == displayName); ++suffix)
+				{
+					displayName = wanted + "_" + suffix;
+				}
+
+				user = new User
+				{
+					AccountType = EAccountType.Discord,
+					DiscordID = discordId,
+					DiscordUsername = discordUsername.Length > 32 ? discordUsername[..32] : discordUsername,
+					DisplayName = displayName,
+					LastLogin = DateTime.UtcNow
+				};
+				db.Users.Add(user);
+				await db.SaveChangesAsync();
+				return user;
+			}
+			finally
+			{
+				s_createUserLock.Release();
+			}
+		}
+
+		// Drops what the game cannot draw or what would make two names look the same (control and
+		// zero-width characters, emoji), and leaves room for a "_2" within the column's 32 characters.
+		private static string CleanDisplayName(string? name)
+		{
+			const int maxLength = 24;
+			var result = new System.Text.StringBuilder(maxLength);
+
+			foreach (char c in (name ?? "").Normalize(System.Text.NormalizationForm.FormKC))
+			{
+				bool allowed = char.IsLetterOrDigit(c) || (c > ' ' && c < 127) || (c == ' ' && result.Length > 0 && result[^1] != ' ');
+				if (allowed && result.Length < maxLength)
+				{
+					result.Append(c);
+				}
+			}
+
+			return result.ToString().Trim();
+		}
+
 		public static async Task<bool> IsUserAdmin(AppDbContext db, long userId)
 		{
 			try

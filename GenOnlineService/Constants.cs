@@ -2367,6 +2367,12 @@ namespace GenOnlineService
 			await Task.Delay(1);
 			return fakeCreds;
 #endif
+			// No relay set up: players can still connect directly.
+			if (string.IsNullOrEmpty(Program.g_Config?["TURN:key"]) || string.IsNullOrEmpty(Program.g_Config?["TURN:token"]))
+			{
+				return null;
+			}
+
 			GetTURNConfig(out int TurnTTL, out string TurnToken, out string TurnKey, out bool bShouldInvalidateTokensAutomatically);
 
 			// we should only have 1 turn credential at a time... clean it up

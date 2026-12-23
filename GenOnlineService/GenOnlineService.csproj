@@ -48,6 +48,9 @@
     <PackageReference Include="Discord.Net" Version="3.20.1" />
     <PackageReference Include="MaxMind.GeoIP2" Version="6.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.10" />
+    <!-- Pinned above what other packages ask for: GHSA-jhxf-6qff-p2jg, GHSA-473q-m89c-ghf8 -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageReference Include="MySqlConnector" Version="2.6.2" />
     <PackageReference Include="MySql.Data" Version="9.7.0" />
     <PackageReference Include="NSec.Cryptography" Version="26.4.0" />
     <PackageReference Include="Polly" Version="8.7.0" />

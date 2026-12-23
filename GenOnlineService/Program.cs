@@ -852,6 +852,13 @@ namespace GenOnlineService
 			return ws_address;
 		}
 
+		// The fast ticks only matter while somebody is online. Slowing them down on an empty server
+		// takes its idle load from about a tenth of a core to next to nothing.
+		private static double GetTickInterval()
+		{
+			return WebSocketManager.GetNumberOfUsersOnline() > 0 ? 5 : 100;
+		}
+
 		public static async Task Main(string[] args)
 		{
 #if !DEBUG
@@ -1340,6 +1347,7 @@ namespace GenOnlineService
 					}
 					finally
 					{
+						timerTick.Interval = GetTickInterval();
 						timerTick.Start();
 					}
 				};
@@ -1364,6 +1372,7 @@ namespace GenOnlineService
                     }
                     finally
                     {
+                        timerTick.Interval = GetTickInterval();
                         timerTick.Start();
                     }
                 };
