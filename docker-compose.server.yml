@@ -1,11 +1,12 @@
 # On top of docker-compose.yml for a server whose reverse proxy runs in Docker too:
 #   docker compose -f docker-compose.yml -f docker-compose.server.yml up -d
 # The proxy reaches the game server as http://zerohour-server:8001; no port is published.
-# The image is built elsewhere and loaded with "docker load".
+# Both images are built elsewhere (Dockerfile and db/Dockerfile) and loaded with "docker load".
 services:
   db:
     container_name: zerohour-db
-    image: mariadb:11.8@sha256:2b25eed044d8a905fc485627cd479a424b44561ae5f5a39b63cc3e89edbb20d8
+    image: zerohour-crossplay-db:11.8
+    pull_policy: never
     networks: [default]
     logging: &logging
       driver: json-file

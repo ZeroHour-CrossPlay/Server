@@ -19,7 +19,8 @@ RUN dotnet publish -c Release -o /app/publish /p:UseAppHost=false
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS runtime
 
 # Install native dependencies needed by System.Drawing / crypto if needed
-RUN apk add --no-cache tzdata icu-libs libstdc++
+# The upgrade brings security fixes that the base image does not have yet.
+RUN apk upgrade --no-cache && apk add --no-cache tzdata icu-libs libstdc++
 
 WORKDIR /app
 
