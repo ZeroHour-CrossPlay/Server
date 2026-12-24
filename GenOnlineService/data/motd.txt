@@ -2,6 +2,6 @@ Welcome to ZeroHour CrossPlay.
 There are currently {0} player(s) online.
 
 Windows, Mac and Linux players share the same games.
-Downloads and bug reports: github.com/ZeroHour-CrossPlay
+Downloads and bug reports: github.com/ZeroHour-CrossPlay/ZeroHour-CrossPlay
 
 This is a fan project. It is not affiliated with Electronic Arts.
