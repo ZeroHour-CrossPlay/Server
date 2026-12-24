@@ -52,6 +52,9 @@ services:
       TURN__token: ${TURN_TOKEN:-}
       TURN__token_ttl: 14400
       DOTNET_gcServer: "0"
+    volumes:
+      # Your own web pages, optional: index.html, privacy/index.html, imprint/index.html.
+      - ./site:/app/wwwroot:ro
     ports:
       - "${LISTEN:-127.0.0.1:8001}:8001"
     mem_limit: 400m

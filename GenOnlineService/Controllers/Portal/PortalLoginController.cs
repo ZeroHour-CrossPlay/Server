@@ -258,8 +258,21 @@ namespace GenOnlineService.Controllers
 				Content = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
 					"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
 					$"<title>{title} - ZeroHour CrossPlay</title><style>{Style}</style></head>" +
-					$"<body><main><p class=\"brand\">ZeroHour CrossPlay</p><h1>{title}</h1>{body}</main></body></html>"
+					$"<body><main><p class=\"brand\">ZeroHour CrossPlay</p><h1>{title}</h1>{body}{LegalLinks}</main></body></html>"
 			};
+		}
+
+		// Links to the operator's own pages, if they exist (see README).
+		private static readonly string LegalLinks = BuildLegalLinks();
+
+		private static string BuildLegalLinks()
+		{
+			string root = Path.Combine(AppContext.BaseDirectory, "wwwroot");
+			IEnumerable<string> links = new[] { ("imprint", "Imprint"), ("privacy", "Privacy") }
+				.Where(page => System.IO.File.Exists(Path.Combine(root, page.Item1, "index.html")))
+				.Select(page => $"<a href=\"/{page.Item1}/\">{page.Item2}</a>");
+			string joined = string.Join(" · ", links);
+			return joined.Length == 0 ? "" : $"<p class=\"small\">{joined}</p>";
 		}
 
 		private const string Style =

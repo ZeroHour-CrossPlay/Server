@@ -1246,6 +1246,10 @@ namespace GenOnlineService
 			// Enable response compression (must be early in pipeline)
 			app.UseResponseCompression();
 
+			// The operator's own pages (home, privacy, imprint), if there is a wwwroot folder.
+			app.UseDefaultFiles();
+			app.UseStaticFiles();
+
 			// websocket
 
 			var webSocketOptions = new WebSocketOptions

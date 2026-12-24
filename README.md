@@ -13,6 +13,7 @@ What this version adds:
 1. Copy `.env.example` to `.env` and fill it in.
 2. `docker compose up -d --build`
 3. Point a reverse proxy with HTTPS and WebSocket support at `127.0.0.1:8001`. It must set `X-Real-IP` itself and remove any `CF-Connecting-IP` and `X-Forwarded-For` header that visitors send.
+4. Optional: put your own pages into `site/`. `site/index.html` becomes the home page, and the login page links to `site/privacy/` and `site/imprint/` when they exist.
 
 The original README follows.
 
