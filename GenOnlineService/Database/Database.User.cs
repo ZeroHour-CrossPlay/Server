@@ -176,84 +176,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 
 namespace Database
 {
-	public static class UserDevices
-	{
-		public static readonly Func<AppDbContext, long, string, string, string, Task<UserDevice?>> FindDevice =
-				EF.CompileAsyncQuery(
-					(AppDbContext db, long userId, string h0, string h1, string h2) =>
-						db.UserDevices.FirstOrDefault(d =>
-							d.UserID == userId &&
-							d.HWID_0 == h0 &&
-							d.HWID_1 == h1 &&
-							d.HWID_2 == h2)
-				);
-
-		public static async Task RegisterUserDevice(
-			AppDbContext db,
-			long userId,
-			string hwid_0,
-			string hwid_1,
-			string hwid_2,
-			string ipAddr)
-		{
-			try
-			{
-				// raw versions
-				string hwid_3 = hwid_0.ToUpper();
-				string hwid_4 = hwid_1.ToUpper();
-				string hwid_5 = hwid_2.ToUpper();
-
-				// hashed versions
-				string h0 = Helpers.ComputeMD5Hash(hwid_0).ToUpper();
-				string h1 = Helpers.ComputeMD5Hash(hwid_1).ToUpper();
-				string h2 = Helpers.ComputeMD5Hash(hwid_2).ToUpper();
-
-			// basic checks and registration
-			if (!hwid_3.EndsWith("YY"))
-			{
-				await Database.AntiCheat.FlagAccountForReview_SuspectProbes(db, userId, 0, "Logged in with potentially spoofed HWID 0");
-			}
-
-			if (!hwid_4.EndsWith("ZZ"))
-			{
-				await Database.AntiCheat.FlagAccountForReview_SuspectProbes(db, userId, 0, "Logged in with potentially spoofed HWID 1");
-			}
-
-			if (!hwid_5.EndsWith("ZZ"))
-			{
-				await Database.AntiCheat.FlagAccountForReview_SuspectProbes(db, userId, 0, "Logged in with potentially spoofed HWID 2");
-			}
-
-				// check if exists (precompiled query)
-				var existing = await FindDevice(db, userId, h0, h1, h2);
-				if (existing != null)
-					return;
-
-				// insert new (if doesnt exist)
-				var device = new UserDevice
-				{
-					UserID = userId,
-					HWID_0 = h0,
-					HWID_1 = h1,
-					HWID_2 = h2,
-					HWID_3 = hwid_3,
-					HWID_4 = hwid_4,
-					HWID_5 = hwid_5,
-					IPAddress = ipAddr
-				};
-
-				db.UserDevices.Add(device);
-				await db.SaveChangesAsync();
-			}
-			catch (Exception ex)
-			{
-				Console.WriteLine($"[ERROR] RegisterUserDevice failed: {ex.Message}");
-				SentrySdk.CaptureException(ex);
-			}
-		}
-	}
-
-
 	public static class Users
 	{
 		private static readonly Func<AppDbContext, long, Task<EloData?>> GetEloData =
@@ -615,7 +537,7 @@ namespace Database
 			}
 		}
 
-		public static async Task UpdateLastLoginData(AppDbContext db, long userId, string ipAddr, KnownClients.EKnownClients? clientId = null)
+		public static async Task UpdateLastLoginData(AppDbContext db, long userId, KnownClients.EKnownClients? clientId = null)
 		{
 			try
 			{
@@ -625,7 +547,6 @@ namespace Database
 						.Where(u => u.ID == userId)
 						.ExecuteUpdateAsync(setters => setters
 							.SetProperty(u => u.LastLogin, DateTime.UtcNow)
-							.SetProperty(u => u.LastIPAddress, ipAddr)
 							.SetProperty(u => u.ClientID, clientId.Value)
 						);
 				}
@@ -635,7 +556,6 @@ namespace Database
 						.Where(u => u.ID == userId)
 						.ExecuteUpdateAsync(setters => setters
 							.SetProperty(u => u.LastLogin, DateTime.UtcNow)
-							.SetProperty(u => u.LastIPAddress, ipAddr)
 						);
 				}
 			}

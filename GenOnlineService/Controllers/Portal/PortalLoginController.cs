@@ -91,7 +91,7 @@ namespace GenOnlineService.Controllers
 				"<button type=\"submit\">Continue with Discord</button></form>" +
 				"<p class=\"warn\"><strong>Did somebody send you this link?</strong> Then close this page. " +
 				"Only continue if your own game opened it just now.</p>" +
-				"<p class=\"small\">We store your Discord ID, your Discord name, the time and IP address of your last login, " +
+				"<p class=\"small\">We store your Discord ID, your Discord name, the time of your last login " +
 				"and your match results. We never see your password or your messages.</p>");
 		}
 

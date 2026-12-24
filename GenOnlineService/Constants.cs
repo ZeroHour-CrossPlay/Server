@@ -319,7 +319,7 @@ namespace GenOnlineService
 			m_dictWebsockets[sessionType][ownerID] = newSess;
 
 			// update last login, last ip, and client platform
-			await Database.Users.UpdateLastLoginData(_db, ownerID, ipAddr, client_id);
+			await Database.Users.UpdateLastLoginData(_db, ownerID, client_id);
 
 			// TODO_EFCORE: Optimize this, dont iterate all the time
 			int numSessions = WebSocketManager.GetNumberOfUsersOnline();

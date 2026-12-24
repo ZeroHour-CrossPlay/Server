@@ -366,8 +366,7 @@ namespace GenOnlineService.Controllers
 			}
 			catch (Exception ex)
 			{
-				string text = Encoding.UTF8.GetString(payload);
-				Console.WriteLine($"[ProcessWSMessage] JSON deserialize error on payload '{text}': {ex.Message}");
+				Console.WriteLine($"[ProcessWSMessage] JSON deserialize error on a payload of {payload.Length} bytes: {ex.Message}");
 				return;
 			}
 
@@ -524,7 +523,7 @@ namespace GenOnlineService.Controllers
 							}
 						}
 
-						Console.WriteLine($"[WS CHAT] User {sourceUserData.m_strDisplayName} (room {sourceUserSession.networkRoomID}): '{chatMessage.message}' -> queued to {broadcastCount} sessions");
+						Console.WriteLine($"[WS CHAT] Message in room {sourceUserSession.networkRoomID} queued to {broadcastCount} sessions");
 
 						// send message to discord
 						if (Program.g_Discord != null && chatMessage.message != null)
