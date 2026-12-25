@@ -595,7 +595,7 @@ namespace GenOnlineService
 		public double GetLatitude() { return m_dHostLatitude; }
 		public double GetLongitude() { return m_dHostLongitude; }
 
-		public async Task SetMatchID(UInt64 a_matchID)
+		public void SetMatchID(UInt64 a_matchID)
 		{
 #if DEBUG
 			MatchID = 123456;
@@ -613,28 +613,6 @@ namespace GenOnlineService
 				if (member.GetSession().TryGetTarget(out UserSession? session))
 				{
 					session.RegisterHistoricMatchID(MatchID, member.SlotIndex, member.Side, TimeCreated);
-				}
-			}
-
-			// for each member, if this is QM, and they havent played 10 games, flag it for review, its a new user
-			if (LobbyType == ELobbyType.QuickMatch)
-			{
-				foreach (LobbyMember member in Members)
-				{
-					if (member != null)
-					{
-						var shared = GenOnlineService.WebSocketManager.GetSharedDataForUser(member.UserID);
-						if (shared != null)
-						{
-							if (shared.GameStats.EloMatches < 10)
-							{
-								using var scope = ServiceLocator.Services.CreateScope();
-								var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
-								await using var db = await factory.CreateDbContextAsync();
-								await Database.AntiCheat.FlagAccountForReview_NewAccount_FirstMatches(db, member.UserID, MatchID);
-							}
-						}
-					}
 				}
 			}
 
@@ -1629,8 +1607,7 @@ public async Task FinalizeACChecks()
 				m_cachedAtStart_numClosed = numClosed;
 				m_cachedAtStart_numAI = numAI;
 
-				// lobby cant have AI and must have at least 2 human players at some point
-				if (WasPVPAtStart() && !HadAIAtStart())
+				if (WasPVPAtStart() || m_cachedAtStart_numHumans > 1)
 				{
 					try
 					{
@@ -1642,7 +1619,10 @@ public async Task FinalizeACChecks()
 						Console.WriteLine($"[ERROR] UpdateState placeholder creation failed: {ex.Message}");
 						SentrySdk.CaptureException(ex);
 					}
+				}
 
+				if (WasPVPAtStart())
+				{
 					// calculate first probe time
 					CalculateNextProbeTime(true);
 				}
@@ -2209,12 +2189,19 @@ public async Task FinalizeACChecks()
 					// make sure we have a winner
 					await Database.MatchHistory.DetermineLobbyWinnerIfNotPresent(_db, lobby);
 
-					// update leaderboards and ELO natively
-					await Database.MatchHistory.UpdateLeaderboardAndElo(_db, lobby);
+					if (lobby.HadAIAtStart())
+					{
+						await Database.MatchHistory.UpdateAiMatchRatings(_db, lobby);
+					}
+					else
+					{
+						// update leaderboards and ELO natively
+						await Database.MatchHistory.UpdateLeaderboardAndElo(_db, lobby);
 
-					// Post match result to external leaderboard API for every lobby type.
-					// Only QuickMatch responses are expected to carry a ratings body.
-					await ExternalLeaderboardsClient.PostMatchResultAsync(_db, lobby);
+						// Post match result to external leaderboard API for every lobby type.
+						// Only QuickMatch responses are expected to carry a ratings body.
+						await ExternalLeaderboardsClient.PostMatchResultAsync(_db, lobby);
+					}
 				}
 
 				return bRemoved;

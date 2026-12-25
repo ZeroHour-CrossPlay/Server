@@ -82,6 +82,8 @@ public class User
 	public int MonthlyEloRating { get; set; } = EloConfig.BaseRating;
 	public int EloNumberOfMatches { get; set; } = 0;
 	public DateTime? LastMatchAt { get; set; } = null;
+	public int AiEloRating { get; set; } = EloConfig.BaseRating;
+	public int AiEloNumberOfMatches { get; set; } = 0;
 
 	// Bans
 	public string? BanReason { get; set; } = String.Empty;
@@ -166,6 +168,8 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 		builder.Property(e => e.EloRating).HasColumnName("elo_rating");
 		builder.Property(e => e.MonthlyEloRating).HasColumnName("monthly_elo_rating");
 		builder.Property(e => e.EloNumberOfMatches).HasColumnName("elo_num_matches");
+		builder.Property(e => e.AiEloRating).HasColumnName("ai_elo_rating");
+		builder.Property(e => e.AiEloNumberOfMatches).HasColumnName("ai_elo_num_matches");
 		builder.Property(e => e.LastMatchAt).HasColumnName("last_match_at").HasColumnType("datetime").IsRequired(false);
 		builder.Property(e => e.BanReason).HasColumnName("ban_reason").HasColumnType("varchar(128)"); ;
 		builder.Property(e => e.BannedBy).HasColumnName("banned_by").HasColumnType("varchar(50)"); ;
@@ -331,6 +335,11 @@ namespace Database
 				User? user = await db.Users.FirstOrDefaultAsync(u => u.AccountType == EAccountType.Discord && u.DiscordID == discordId);
 				if (user != null)
 				{
+					if (user.DiscordUsername != discordUsername)
+					{
+						await db.Users.Where(u => u.ID == user.ID)
+							.ExecuteUpdateAsync(s => s.SetProperty(u => u.DiscordUsername, discordUsername));
+					}
 					return user;
 				}
 
@@ -368,8 +377,8 @@ namespace Database
 			}
 		}
 
-		// Drops what the game cannot draw or what would make two names look the same (control and
-		// zero-width characters, emoji), and leaves room for a "_2" within the column's 32 characters.
+		// Drops what the game cannot draw (control and zero-width characters, emoji), and leaves room for a
+		// "_2" within the column's 32 characters.
 		private static string CleanDisplayName(string? name)
 		{
 			const int maxLength = 24;

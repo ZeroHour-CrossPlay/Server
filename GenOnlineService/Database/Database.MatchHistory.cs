@@ -746,6 +746,10 @@ namespace Database
 					return;
 				}
 
+				// Whoever leaves last has not beaten the AI players.
+				if (lobby.HadAIAtStart())
+					return;
+
 				// 7. No winner — determine who quit last (= winner) using the most accurate timing available.
 				//    Prefer TimePlayerAbandonedIngame (recorded the instant each player's WS dropped while
 				//    in-game) over TimeMemberLeft (recorded when the player was structurally removed from the
@@ -1271,8 +1275,60 @@ namespace Database
 				SentrySdk.CaptureException(ex);
 			}
 		}
+
+		public static async Task UpdateAiMatchRatings(AppDbContext db, GenOnlineService.Lobby lobby)
+		{
+			// Without a single report nobody knows how the match ended.
+			if (lobby.MatchID == 0 || !lobby.IsTrackingStats || !lobby.IsMapOfficial || lobby.ReportedOutcomes.IsEmpty)
+				return;
+
+			try
+			{
+				var members = await LoadMatchMembersAsync(db, (long)lobby.MatchID, includeAI: true);
+				var userIds = members.Where(m => m.user_id > 0).Select(m => m.user_id).ToList();
+				if (userIds.Count < 2 || members.Any(m => m.desynced))
+					return;
+
+				var users = await db.Users.Where(u => userIds.Contains(u.ID))
+					.Select(u => new { u.ID, u.AiEloRating, u.AiEloNumberOfMatches })
+					.ToDictionaryAsync(u => u.ID);
+
+				var participants = members.Select(m => users.TryGetValue(m.user_id, out var user)
+					? new AiMatchRating.Participant(m.team, user.AiEloRating, user.AiEloNumberOfMatches, m.won)
+					: new AiMatchRating.Participant(m.team, AiMatchRating.RatingOf(m.slot_state) ?? EloConfig.BaseRating, 0, m.won)).ToList();
+				int[] changes = AiMatchRating.Changes(participants);
+
+				for (int i = 0; i < members.Count; i++)
+				{
+					long userId = members[i].user_id;
+					if (!users.ContainsKey(userId))
+						continue;
+
+					int change = changes[i];
+					await db.Users.Where(u => u.ID == userId).ExecuteUpdateAsync(s => s
+						.SetProperty(u => u.AiEloRating, u => u.AiEloRating + change)
+						.SetProperty(u => u.AiEloNumberOfMatches, u => u.AiEloNumberOfMatches + 1)
+						.SetProperty(u => u.LastMatchAt, DateTime.UtcNow));
+				}
+				Console.WriteLine($"[ELO] Updated AI match ratings for match {lobby.MatchID} ({userIds.Count} players).");
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine($"[ERROR] UpdateAiMatchRatings failed: {ex.Message}");
+				SentrySdk.CaptureException(ex);
+			}
+		}
+
+		public static List<MatchdataMemberModel> MembersOf(MatchHistoryEntry entry)
+		{
+			string?[] slots = { entry.MemberSlot0, entry.MemberSlot1, entry.MemberSlot2, entry.MemberSlot3,
+				entry.MemberSlot4, entry.MemberSlot5, entry.MemberSlot6, entry.MemberSlot7 };
+			return slots.Where(slot => !string.IsNullOrEmpty(slot))
+				.Select(slot => JsonSerializer.Deserialize<MatchdataMemberModel>(slot!)).ToList();
+		}
+
 		private static async Task<List<MatchdataMemberModel>> LoadMatchMembersAsync(
-			AppDbContext db, long matchId)
+			AppDbContext db, long matchId, bool includeAI = false)
 		{
 			var slots = await _getAllMemberSlots(db, matchId);
 			var list = new List<MatchdataMemberModel>();
@@ -1289,7 +1345,8 @@ namespace Database
 					{
 						// Exclude observer slots and AI/placeholder slots (user_id <= 0)
 						// from ELO calculations — only real human players are ranked.
-						if (model.Value.side == Constants.OBSERVER_SIDE_VALUE || model.Value.user_id <= 0)
+						bool isRatedAI = includeAI && AiMatchRating.RatingOf(model.Value.slot_state) != null;
+						if (model.Value.side == Constants.OBSERVER_SIDE_VALUE || (model.Value.user_id <= 0 && !isRatedAI))
 							continue;
 
 						list.Add(model.Value);

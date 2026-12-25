@@ -357,7 +357,7 @@ namespace GenOnlineService.Controllers
 								// NOTE: only once per match - the outcome endpoint can be called repeatedly for the
 								// same match_id, and these counters are unconditional increments
 								bool bFirstOutcomeReportForMatch = sourceData.TryMarkMatchOutcomeReported(match_id);
-								if (bFirstOutcomeReportForMatch)
+								if (bFirstOutcomeReportForMatch && outcomeLobby?.HadAIAtStart() != true)
 								{
 									DailyStatsManager.RegisterOutcome(army, won);
 								}

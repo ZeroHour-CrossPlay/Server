@@ -92,7 +92,7 @@ namespace GenOnlineService.Controllers
 				"<p class=\"warn\"><strong>Did somebody send you this link?</strong> Then close this page. " +
 				"Only continue if your own game opened it just now.</p>" +
 				"<p class=\"small\">We store your Discord ID, your Discord name, the time of your last login " +
-				"and your match results. We never see your password or your messages.</p>");
+				"and your match results. Your name, your match results and your ratings are public on this website. We never see your password or your messages.</p>");
 		}
 
 		[HttpPost("login/start")]
@@ -247,39 +247,7 @@ namespace GenOnlineService.Controllers
 		private ContentResult Page(HttpStatusCode status, string title, string body)
 		{
 			Response.Headers.CacheControl = "no-store";
-			Response.Headers["Referrer-Policy"] = "same-origin";
-			Response.Headers["X-Content-Type-Options"] = "nosniff";
-			Response.Headers["Content-Security-Policy"] = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'";
-
-			return new ContentResult
-			{
-				StatusCode = (int)status,
-				ContentType = "text/html; charset=utf-8",
-				Content = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\">" +
-					"<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
-					$"<title>{title} - ZeroHour CrossPlay</title><style>{Style}</style></head>" +
-					$"<body><main><p class=\"brand\">ZeroHour CrossPlay</p><h1>{title}</h1>{body}{LegalLinks}</main></body></html>"
-			};
+			return PortalPage.Render(Response, status, title, body);
 		}
-
-		// Links to the operator's own pages, if they exist (see README).
-		private static readonly string LegalLinks = BuildLegalLinks();
-
-		private static string BuildLegalLinks()
-		{
-			string root = Path.Combine(AppContext.BaseDirectory, "wwwroot");
-			IEnumerable<string> links = new[] { ("imprint", "Imprint"), ("privacy", "Privacy") }
-				.Where(page => System.IO.File.Exists(Path.Combine(root, page.Item1, "index.html")))
-				.Select(page => $"<a href=\"/{page.Item1}/\">{page.Item2}</a>");
-			string joined = string.Join(" · ", links);
-			return joined.Length == 0 ? "" : $"<p class=\"small\">{joined}</p>";
-		}
-
-		private const string Style =
-			"body{margin:0;min-height:100vh;display:grid;place-items:center;background:#14181c;color:#e4e7ea;font:17px/1.5 system-ui,sans-serif}" +
-			"main{max-width:26rem;padding:2rem}h1{font-size:1.6rem;margin:.2rem 0 1rem}.brand{color:#e0a43a;margin:0;font-weight:600}" +
-			"button{font:inherit;font-weight:600;width:100%;padding:.8rem;border:0;border-radius:6px;background:#5865f2;color:#fff;cursor:pointer}" +
-			"button:focus-visible,a:focus-visible{outline:3px solid #e0a43a;outline-offset:2px}a{color:#e0a43a}" +
-			".warn{border-left:3px solid #e0a43a;padding-left:.8rem}.small{font-size:.85rem;color:#a4abb2}";
 	}
 }
