@@ -529,13 +529,15 @@ namespace GenOnlineService
 					ConnectionReset = db_conn_reset
 				};
 
+				ServerVersion serverVersion = await WaitForDatabase(csb.ConnectionString);
+
 				// TODO_EFCORE: Consider use of ExecuteDeleteAsync and options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
 				// TODO_EFCORE: Move to AddPooledDbContextFactory instead and use private readonly IDbContextFactory<AppDbContext> _factory;
 				builder.Services.AddPooledDbContextFactory<AppDbContext>(options =>
 				{
 					options.UseMySql(
 						csb.ConnectionString,
-						ServerVersion.AutoDetect(csb.ConnectionString));
+						serverVersion);
 
 					options.UseQueryTrackingBehavior(QueryTrackingBehavior.NoTracking);
 
@@ -546,6 +548,25 @@ namespace GenOnlineService
 #endif
 
 				});
+			}
+		}
+
+		// After a reboot of the machine both containers start at the same time, and Docker does not apply
+		// depends_on then: the database can need half a minute longer than this server.
+		private static async Task<ServerVersion> WaitForDatabase(string connectionString)
+		{
+			DateTime giveUpAt = DateTime.UtcNow.AddMinutes(3);
+			while (true)
+			{
+				try
+				{
+					return ServerVersion.AutoDetect(connectionString);
+				}
+				catch (MySqlConnector.MySqlException ex) when (DateTime.UtcNow < giveUpAt)
+				{
+					Console.WriteLine($"[STARTUP] Waiting for the database: {ex.Message}");
+					await Task.Delay(TimeSpan.FromSeconds(2));
+				}
 			}
 		}
 
@@ -854,7 +875,7 @@ namespace GenOnlineService
 
 		// The fast ticks only matter while somebody is online. Slowing them down on an empty server
 		// takes its idle load from about a tenth of a core to next to nothing.
-		private static double GetTickInterval()
+		private static double GetTickIntervalMs()
 		{
 			return WebSocketManager.GetNumberOfUsersOnline() > 0 ? 5 : 100;
 		}
@@ -1335,7 +1356,7 @@ namespace GenOnlineService
 
 			// tick lobby
 			{
-				System.Timers.Timer timerTick = new System.Timers.Timer(5); // 5ms tick
+				System.Timers.Timer timerTick = new System.Timers.Timer(5);
 				timerTick.AutoReset = false;
 				timerTick.Elapsed += async (sender, e) =>
 				{
@@ -1351,7 +1372,7 @@ namespace GenOnlineService
 					}
 					finally
 					{
-						timerTick.Interval = GetTickInterval();
+						timerTick.Interval = GetTickIntervalMs();
 						timerTick.Start();
 					}
 				};
@@ -1361,7 +1382,7 @@ namespace GenOnlineService
             // tick lobby cleanup - this is a separate timer to prevent main lobby tick from being blocked by cleanup
             // @hotfix SkyAero 15/08/2026
 			{
-                System.Timers.Timer timerTick = new System.Timers.Timer(5); // 5ms tick
+                System.Timers.Timer timerTick = new System.Timers.Timer(5);
                 timerTick.AutoReset = false;
                 timerTick.Elapsed += async (sender, e) =>
                 {
@@ -1376,7 +1397,7 @@ namespace GenOnlineService
                     }
                     finally
                     {
-                        timerTick.Interval = GetTickInterval();
+                        timerTick.Interval = GetTickIntervalMs();
                         timerTick.Start();
                     }
                 };

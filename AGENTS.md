@@ -29,7 +29,7 @@ cd GenOnlineService && dotnet run
 ## Startup Hard Requirements (Fails Boot If Unmet)
 
 1. **Database Schema**: Must be imported manually from `GenOnlineService/Database_Structure/structure.sql`. **No Entity Framework migrations exist or are expected.**
-2. **Reachable MariaDB/MySQL**: `ServerVersion.AutoDetect`, `DailyStatsManager.LoadFromDB`, and `TokenRevocationManager.Initialize` execute before `app.Run()`.
+2. **Reachable MariaDB/MySQL**: `ServerVersion.AutoDetect`, `DailyStatsManager.LoadFromDB`, and `TokenRevocationManager.Initialize` execute before `app.Run()`. At startup the server waits up to 3 minutes for the database.
 3. **Database Configuration**: Required keys under `Database:*` in `appsettings.json` are `db_host`, `db_port`, `db_name`, `db_username`, and `db_password`. Pool and timeout keys (`db_connect_timeout`, `db_command_timeout`, `db_min_poolsize`, `db_max_poolsize`, `db_use_pooling`, `db_conn_reset`) fall back to defaults when absent (`Program.InitializeDatabase`).
 4. **JWT Signing Key**: `JwtSettings:Key` must be at least 32 UTF-8 bytes and must not contain `TODO` (`Program.ValidateSigningKey`).
 5. **Sentry Configuration**: `Sentry:enabled` and `Sentry:dsn` keys must exist (`dsn` may be an empty string).
