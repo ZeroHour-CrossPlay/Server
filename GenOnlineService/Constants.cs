@@ -318,7 +318,7 @@ namespace GenOnlineService
 			UserWebSocketInstance newSess = new UserWebSocketInstance(sessionType, ownerID, userCacheData);
 			m_dictWebsockets[sessionType][ownerID] = newSess;
 
-			// update last login, last ip, and client platform
+			// update last login and client platform
 			await Database.Users.UpdateLastLoginData(_db, ownerID, client_id);
 
 			// TODO_EFCORE: Optimize this, dont iterate all the time
@@ -2384,7 +2384,6 @@ namespace GenOnlineService
 			// create new credential
 			Dictionary<string, object> dictReqData = new();
 			dictReqData.Add("ttl", TurnTTL); // 4 hours
-			dictReqData.Add("go_user_id", userID); // go user id
 			var jsonContent = JsonSerializer.Serialize(dictReqData);
 			using var requestContent = new StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
 
