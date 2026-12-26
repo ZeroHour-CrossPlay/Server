@@ -59,7 +59,9 @@ namespace GenOnlineService.Controllers
 		public List<RunningMatch> running_matches { get; set; } = new List<RunningMatch>();
 	}
 
-	public record RunningMatch(Int64 LobbyID, string Name, string MapName, int NumCurrentPlayers, int MaxPlayers, bool IsPassworded, int SecondsRunning);
+	public record RunningMatch(Int64 LobbyID, string Name, string MapName, int NumCurrentPlayers, int MaxPlayers, bool IsPassworded, int SecondsRunning, List<RunningMatchPlayer> Members);
+
+	public record RunningMatchPlayer(string DisplayName, EPlayerType SlotState);
 
 	[ApiController]
 	[Route("env/{environment}/contract/{contract_version}/[controller]")]
@@ -253,7 +255,8 @@ namespace GenOnlineService.Controllers
 						result.running_matches = _lobbyManager.GetAllLobbies(networkRoomID, true, false, true, false, bIncludeAllNetworkRooms)
 							.Where(lobby => IsVisibleTo(lobby, user_id))
 							.Select(lobby => new RunningMatch(lobby.LobbyID, lobby.Name, lobby.MapName, lobby.NumCurrentPlayers, lobby.MaxPlayers,
-								lobby.IsPassworded, (int)(DateTime.UtcNow - lobby.MatchStarted).TotalSeconds))
+								lobby.IsPassworded, (int)(DateTime.UtcNow - lobby.MatchStarted).TotalSeconds,
+								lobby.Members.Select(member => new RunningMatchPlayer(member.DisplayName, member.SlotState)).ToList()))
 							.ToList();
 
 						// SOCIAL: Now process the removes
