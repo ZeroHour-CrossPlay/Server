@@ -1763,7 +1763,7 @@ public async Task FinalizeACChecks()
 		}
 
 		public bool IsHuman() {  return SlotState == EPlayerType.SLOT_PLAYER; }
-		public bool IsAI() { return SlotState == EPlayerType.SLOT_EASY_AI || SlotState == EPlayerType.SLOT_MED_AI || SlotState == EPlayerType.SLOT_BRUTAL_AI || SlotState == EPlayerType.SLOT_MAVERICK_AI; }
+		public bool IsAI() { return SlotState == EPlayerType.SLOT_EASY_AI || SlotState == EPlayerType.SLOT_MED_AI || SlotState == EPlayerType.SLOT_BRUTAL_AI || SlotState == EPlayerType.SLOT_MAVERICK_AI || SlotState == EPlayerType.SLOT_RUSH_AI; }
 
 		private void DirtyRetransmit()
 		{

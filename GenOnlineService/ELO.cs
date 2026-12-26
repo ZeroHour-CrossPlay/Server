@@ -97,6 +97,7 @@ public static class AiMatchRating
         EPlayerType.SLOT_MED_AI => 900,
         EPlayerType.SLOT_BRUTAL_AI => 1200,
         EPlayerType.SLOT_MAVERICK_AI => 1500,
+        EPlayerType.SLOT_RUSH_AI => 1500,
         _ => null
     };
 

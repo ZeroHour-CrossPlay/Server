@@ -2561,7 +2561,8 @@ namespace GenOnlineService
 		SLOT_MED_AI,
 		SLOT_BRUTAL_AI,
 		SLOT_PLAYER,
-		SLOT_MAVERICK_AI
+		SLOT_MAVERICK_AI,
+		SLOT_RUSH_AI
 	}
 
 	public enum EWebSocketMessageID

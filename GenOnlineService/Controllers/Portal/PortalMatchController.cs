@@ -151,8 +151,9 @@ namespace GenOnlineService.Controllers
 			EPlayerType.SLOT_EASY_AI => "Easy AI",
 			EPlayerType.SLOT_MED_AI => "Medium AI",
 			EPlayerType.SLOT_BRUTAL_AI => "Brutal AI",
-			// The game reports a Rush AI as a Maverick one.
-			_ => "Maverick or Rush AI"
+			EPlayerType.SLOT_RUSH_AI => "Rush AI",
+			// Up to 1.6.18 the game reports a Rush AI as a Maverick one.
+			_ => "Maverick AI"
 		};
 
 		private static string RankingTable(IEnumerable<(string Name, int Rating, int Matches)> players)
