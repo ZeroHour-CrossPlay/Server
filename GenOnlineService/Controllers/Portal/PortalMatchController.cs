@@ -29,6 +29,7 @@ namespace GenOnlineService.Controllers
 	public class PortalMatchController : ControllerBase
 	{
 		private const int RankingLength = 100;
+		private const int PlayersToOpenRanking = 10;
 
 		// Indices into the game's PlayerTemplate.ini.
 		private static readonly string[] s_armies =
@@ -52,7 +53,7 @@ namespace GenOnlineService.Controllers
 			if (entry == null)
 			{
 				return PortalPage.Render(Response, HttpStatusCode.NotFound, "Match not found",
-					"<p>There is no match with this number.</p>" + RankingLink);
+					"<p>There is no match with this number.</p>" + await RankingLink(db));
 			}
 
 			List<MatchdataMemberModel> members = Database.MatchHistory.MembersOf(entry);
@@ -106,7 +107,7 @@ namespace GenOnlineService.Controllers
 				body.Append(users.TryGetValue(m.user_id, out var user) ? (withAI ? user.AiEloRating : user.EloRating).ToString(CultureInfo.InvariantCulture) : "–");
 				body.Append("</tr>");
 			}
-			body.Append("</table></div>").Append(RankingLink);
+			body.Append("</table></div>").Append(await RankingLink(db));
 
 			Response.Headers.CacheControl = "public, max-age=30";
 			return PortalPage.Render(Response, HttpStatusCode.OK, $"{WebUtility.HtmlEncode(entry.MapName)}, match {entry.MatchId}", body.ToString(), wide: true);
@@ -116,6 +117,12 @@ namespace GenOnlineService.Controllers
 		public async Task<ContentResult> Ranking()
 		{
 			await using AppDbContext db = await _dbFactory.CreateDbContextAsync();
+			if (!await IsRankingOpen(db))
+			{
+				return PortalPage.Render(Response, HttpStatusCode.NotFound, "Ranking",
+					$"<p>The ranking opens once {PlayersToOpenRanking} players have played a match that counts.</p>");
+			}
+
 			var regular = await db.Users.Where(u => u.EloNumberOfMatches > 0 && !u.IsBanned)
 				.OrderByDescending(u => u.EloRating).ThenBy(u => u.ID).Take(RankingLength)
 				.Select(u => new { u.DisplayName, Rating = u.EloRating, Matches = u.EloNumberOfMatches }).ToListAsync();
@@ -133,7 +140,11 @@ namespace GenOnlineService.Controllers
 			return PortalPage.Render(Response, HttpStatusCode.OK, "Ranking", body, wide: true);
 		}
 
-		private const string RankingLink = "<p><a href=\"/ranking\">Ranking</a></p>";
+		private static async Task<bool> IsRankingOpen(AppDbContext db) =>
+			await db.Users.CountAsync(u => (u.EloNumberOfMatches > 0 || u.AiEloNumberOfMatches > 0) && !u.IsBanned) >= PlayersToOpenRanking;
+
+		private static async Task<string> RankingLink(AppDbContext db) =>
+			await IsRankingOpen(db) ? "<p><a href=\"/ranking\">Ranking</a></p>" : "";
 
 		private static string AiName(EPlayerType slot) => slot switch
 		{
