@@ -54,7 +54,12 @@ namespace GenOnlineService.Controllers
 		public List<int> latencies { get; set; } = new List<int>();
 
 		public List<LatencyEntry> playerlatencies { get; set; } = new List<LatencyEntry>();
+
+		/// <summary>Lobbies whose match has started. In a list of their own, so games that do not know about them offer no way to join.</summary>
+		public List<RunningMatch> running_matches { get; set; } = new List<RunningMatch>();
 	}
+
+	public record RunningMatch(Int64 LobbyID, string Name, string MapName, int NumCurrentPlayers, int MaxPlayers, bool IsPassworded, int SecondsRunning);
 
 	[ApiController]
 	[Route("env/{environment}/contract/{contract_version}/[controller]")]
@@ -130,6 +135,18 @@ namespace GenOnlineService.Controllers
 		}
 		// END LATENCY ESTIMATIONS
 
+		private static bool IsVisibleTo(Lobby lobby, Int64 userId)
+		{
+			SharedUserData? owner = WebSocketManager.GetSharedDataForUser(lobby.Owner);
+			if (owner == null)
+			{
+				return true;
+			}
+
+			return !owner.GetSocialContainer().Blocked.Contains(userId)
+				&& (lobby.LobbyJoinability != ELobbyJoinability.FriendsOnly || owner.GetSocialContainer().Friends.Contains(userId));
+		}
+
 		[HttpGet(Name = "GetLobbies")]
 		[Authorize(Policy = "AnyClientOrMonitorOrApiKey")]
 		public async Task<APIResult> Get()
@@ -199,26 +216,10 @@ namespace GenOnlineService.Controllers
 						foreach (Lobby lobby in lstLobbies)
 						{
 							// SOCIAL: If the lobby owner has source user blocked, remove the lobby
-							SharedUserData? lobbyOwner = WebSocketManager.GetSharedDataForUser(lobby.Owner);
-
-							if (lobbyOwner != null)
+							if (!IsVisibleTo(lobby, user_id))
 							{
-								if (lobbyOwner.GetSocialContainer().Blocked.Contains(user_id))
-								{
-									lstLobbiesToRemove.Add(lobby);
-									continue; // no need to calculate latency if we're removing it
-								}
-
-								// check joinability
-								if (lobby.LobbyJoinability == ELobbyJoinability.FriendsOnly)
-								{
-                                    // If it's friends only, add to remove list if they aren't friends
-                                    if (!lobbyOwner.GetSocialContainer().Friends.Contains(user_id))
-                                    {
-                                        lstLobbiesToRemove.Add(lobby);
-                                        continue; // no need to calculate latency if we're removing it
-                                    }
-                                }
+								lstLobbiesToRemove.Add(lobby);
+								continue; // no need to calculate latency if we're removing it
 							}
 
 							// calculate latency
@@ -248,6 +249,12 @@ namespace GenOnlineService.Controllers
 							// overall lobby latency (use the largest latency of all members, this is what the client will be bound by)
 							lstLatencies.Add(largestLatency);
 						}
+
+						result.running_matches = _lobbyManager.GetAllLobbies(networkRoomID, true, false, true, false, bIncludeAllNetworkRooms)
+							.Where(lobby => IsVisibleTo(lobby, user_id))
+							.Select(lobby => new RunningMatch(lobby.LobbyID, lobby.Name, lobby.MapName, lobby.NumCurrentPlayers, lobby.MaxPlayers,
+								lobby.IsPassworded, (int)(DateTime.UtcNow - lobby.MatchStarted).TotalSeconds))
+							.ToList();
 
 						// SOCIAL: Now process the removes
 						foreach (Lobby lobbyToRemove in lstLobbiesToRemove)

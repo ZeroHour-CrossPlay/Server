@@ -101,6 +101,9 @@ namespace GenOnlineService
 		public DateTime TimeCreated { get; private set; } = DateTime.UtcNow;
 
 		[JsonIgnore]
+		public DateTime MatchStarted { get; private set; } = DateTime.UtcNow;
+
+		[JsonIgnore]
 		public bool PendingFullMeshConnectivityChecks { get; private set; } = false;
 
 		[JsonIgnore]
@@ -1594,6 +1597,10 @@ public async Task FinalizeACChecks()
 			await RunExclusiveAsync(() =>
 			{
 				State = state;
+				if (state == ELobbyState.INGAME)
+				{
+					MatchStarted = DateTime.UtcNow;
+				}
 				return Task.CompletedTask;
 			});
 
