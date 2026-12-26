@@ -259,10 +259,11 @@ namespace GenOnlineService
 				bool bIsFirstSessionForUser = WebSocketManager.GetAllDataFromUser(ownerID).Count == 0;
 
 				// kill any existing sessions for this user of same session type
-				if (m_dictWebsockets[sessionType].TryGetValue(ownerID, out UserWebSocketInstance? existingSession))
+				if (userCacheData != null)
 				{
 					Console.WriteLine("Killing existing session for {0} ({1})", ownerID, strDisplayName);
-					await DeleteSession(ownerID, sessionType, existingSession, !bIsReconnect);
+					await SessionHelpers.SetUsedLoggedIn(ownerID, client_id, sessionType);
+					await ClearDataFromUser(ownerID, sessionType);
 				}
 
 				// get and cache social container

@@ -38,6 +38,8 @@ services:
       JwtSettings__Key: ${JWT_KEY:?set it in .env}
       JwtSettings__Issuer: zerohour-crossplay
       JwtSettings__Audience: zerohour-crossplay
+      # Game versions up to 1.6.20 do not renew an expired login in the lobby. Bans take effect at once regardless.
+      JwtSettings__ExpiresInMinutes_Session: 720
       Database__db_host: db
       Database__db_name: zerohour
       Database__db_username: zerohour

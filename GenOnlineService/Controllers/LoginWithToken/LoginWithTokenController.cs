@@ -135,7 +135,6 @@ namespace GenOnlineService.Controllers.LoginWithToken
 						Helpers.RegisterInitialPlayerExeCRC(user_id, exe_crc);
 
 						string strDisplayName = await Database.Users.GetDisplayName(db, user_id);
-						await SessionHelpers.SetUsedLoggedIn(user_id, clientID, sessionType);
 
 						bool bIsAdmin = await Database.Users.IsUserAdmin(db, user_id);
 
@@ -157,13 +156,9 @@ namespace GenOnlineService.Controllers.LoginWithToken
 
 						result.ws_uri = Program.GetWebSocketAddress(bSecureWS);
 
-						// This endpoint re-establishes a session, so tear down any state the previous
-						// one left behind (lobby membership, matchmaking, cached session data). Must
-						// be awaited - the response below hands the client a ws_uri and it will
-						// reconnect immediately, so a fire-and-forget teardown can race that new
-						// session and destroy it. Clients that only need to rotate an expiring token
-						// must use the RefreshToken endpoint instead, which leaves state intact.
-						await WebSocketManager.ClearDataFromUser(user_id, sessionType);
+						// The previous session ends when the client opens its new websocket, not here:
+						// game versions up to 1.6.20 also renew an expired token with this endpoint in
+						// the middle of a match.
 					}
 					else
 					{
