@@ -20,7 +20,6 @@ using OpenTelemetry.Exporter;
 using OpenTelemetry.Logs;
 using Sentry;
 using System.Data.Common;
-using System.Text.Json;
 
 namespace GenOnlineService
 {
@@ -60,7 +59,7 @@ namespace GenOnlineService
 		/// <summary>Leaves out a request that cannot be read, which is no error of the server.</summary>
 		public static void CaptureFromRequest(Exception exception)
 		{
-			bool isUnreadable = exception is JsonException or FormatException or OverflowException
+			bool isUnreadable = exception is KeyNotFoundException or FormatException or OverflowException
 				|| exception.Source?.StartsWith("System.Text.Json") == true;
 			if (!isUnreadable)
 			{
@@ -111,9 +110,10 @@ namespace GenOnlineService
 		/// <summary>False for an error from the same place that was reported recently; some code runs up to 200 times a second.</summary>
 		private static bool IsDue(Exception exception)
 		{
-			// The state tells a missing table from a duplicate entry, which fail in the same place.
+			// The code tells a missing table from a duplicate entry, which fail in the same place.
 			Exception cause = exception.GetBaseException();
-			string error = $"{cause.GetType()} {(cause as DbException)?.SqlState} {cause.StackTrace} {exception.StackTrace}";
+			string? code = (cause as DbException)?.SqlState ?? (cause as HttpRequestException)?.StatusCode?.ToString();
+			string error = $"{cause.GetType()} {code} {cause.StackTrace} {exception.StackTrace}";
 			DateTime now = DateTime.UtcNow;
 			lock (s_reportedAt)
 			{

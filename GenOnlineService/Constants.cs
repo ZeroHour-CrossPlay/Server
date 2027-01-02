@@ -674,12 +674,7 @@ namespace GenOnlineService
 			// NOTE: This is when a player is truly disconnected and we can destroy session, remove form lobby etc, websocket disconnect doesnt mean that because the clietn reconnects
 			try
 			{
-				UserSession? userData = null;
-
-				if (m_dictUserSessions[sessionType].ContainsKey(userID))
-				{
-					userData = m_dictUserSessions[sessionType][userID];
-				}
+				m_dictUserSessions[sessionType].TryGetValue(userID, out UserSession? userData);
 				await SessionHelpers.FullyDestroyPlayerSession(userID, userData, true);
 
 				// decrement ref count on shared data

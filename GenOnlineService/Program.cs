@@ -1294,10 +1294,18 @@ namespace GenOnlineService
 			}
 			*/
 
-			app.Use((context, next) =>
+			app.Use(async (context, next) =>
 			{
 				context.Request.EnableBuffering();
-				return next();
+				try
+				{
+					await next();
+				}
+				catch (Microsoft.AspNetCore.Connections.ConnectionResetException)
+				{
+					// The player dropped while sending the request.
+					context.Abort();
+				}
 			});
 
 			// HTTPS enforcement. Gated because TLS may be terminated upstream (or a plain-HTTP

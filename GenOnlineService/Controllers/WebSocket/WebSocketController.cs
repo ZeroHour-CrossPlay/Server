@@ -234,9 +234,9 @@ namespace GenOnlineService.Controllers
 				{
 					break;
 				}
-				catch (WebSocketException ex) when (ex.WebSocketErrorCode == WebSocketError.ConnectionClosedPrematurely)
+				catch (WebSocketException ex) when (ex.WebSocketErrorCode is WebSocketError.ConnectionClosedPrematurely or WebSocketError.InvalidState)
 				{
-					// client dropped without a close handshake
+					// client dropped without a close handshake, or signed in again elsewhere
 					break;
 				}
 				catch (Exception ex)
