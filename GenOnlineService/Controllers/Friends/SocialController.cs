@@ -455,8 +455,9 @@ namespace GenOnlineService.Controllers
 				return result;
 
 			}
-			catch
+			catch (Exception ex)
 			{
+				SentrySdk.CaptureException(ex);
 				Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 				return result;
 			}
@@ -517,8 +518,9 @@ namespace GenOnlineService.Controllers
 				return result;
 
 			}
-			catch
+			catch (Exception ex)
 			{
+				SentrySdk.CaptureException(ex);
 				Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 				return result;
 			}

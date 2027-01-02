@@ -274,8 +274,9 @@ namespace GenOnlineService.Controllers
 					}
 
 				}
-				catch
+				catch (Exception ex)
 				{
+					SentrySdk.CaptureException(ex);
 					return result;
 				}
 			}
@@ -374,8 +375,9 @@ namespace GenOnlineService.Controllers
 						}
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					ErrorReports.CaptureFromRequest(ex);
 					return result;
 				}
 			}
@@ -439,8 +441,9 @@ namespace GenOnlineService.Controllers
 						}
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					ErrorReports.CaptureFromRequest(ex);
 					return result;
 				}
 			}
@@ -559,8 +562,9 @@ namespace GenOnlineService.Controllers
                     }
 
 				}
-				catch
+				catch (Exception ex)
 				{
+					ErrorReports.CaptureFromRequest(ex);
 					return result;
 				}
 			}
@@ -860,8 +864,9 @@ namespace GenOnlineService.Controllers
 								TargetMember.UpdateTeam(team);
 							}
 						}
-						catch
+						catch (Exception ex)
 						{
+							ErrorReports.CaptureFromRequest(ex);
 							continue;
 						}
 					}
@@ -1020,8 +1025,9 @@ namespace GenOnlineService.Controllers
 					}
 
 				}
-				catch
+				catch (Exception ex)
 				{
+					ErrorReports.CaptureFromRequest(ex);
 					return result;
 				}
 			}

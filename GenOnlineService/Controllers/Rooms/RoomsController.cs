@@ -66,8 +66,9 @@ namespace GenOnlineService.Controllers
 					List<RoomData>? lstRooms = JsonSerializer.Deserialize<List<RoomData>>(strFileData, options);
 					result.rooms = lstRooms;
 				}
-				catch
+				catch (Exception ex)
 				{
+					SentrySdk.CaptureException(ex);
 					return result;
 				}
 

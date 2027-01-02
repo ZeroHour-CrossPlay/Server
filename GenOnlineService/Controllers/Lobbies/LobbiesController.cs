@@ -282,8 +282,9 @@ namespace GenOnlineService.Controllers
 					result.latencies = lstLatencies;
 					result.playerlatencies = lstPlayerLatencies;
 				}
-				catch
+				catch (Exception ex)
 				{
+					SentrySdk.CaptureException(ex);
 					// TODO: Log this
 					return result;
 				}
@@ -418,8 +419,9 @@ namespace GenOnlineService.Controllers
 						}
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					ErrorReports.CaptureFromRequest(ex);
 					return result;
 				}
 			}

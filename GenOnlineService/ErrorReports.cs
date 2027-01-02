@@ -20,6 +20,7 @@ using OpenTelemetry.Exporter;
 using OpenTelemetry.Logs;
 using Sentry;
 using System.Data.Common;
+using System.Text.Json;
 
 namespace GenOnlineService
 {
@@ -53,6 +54,17 @@ namespace GenOnlineService
 			if (!SentrySdk.IsEnabled)
 			{
 				SendCapturedExceptions(endpoint);
+			}
+		}
+
+		/// <summary>Leaves out a request that cannot be read, which is no error of the server.</summary>
+		public static void CaptureFromRequest(Exception exception)
+		{
+			bool isUnreadable = exception is JsonException or FormatException or OverflowException
+				|| exception.Source?.StartsWith("System.Text.Json") == true;
+			if (!isUnreadable)
+			{
+				SentrySdk.CaptureException(exception);
 			}
 		}
 

@@ -90,8 +90,9 @@ namespace GenOnlineService.Controllers
 						}
 					}
 				}
-				catch
+				catch (Exception ex)
 				{
+					ErrorReports.CaptureFromRequest(ex);
 					Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 				}
 			}

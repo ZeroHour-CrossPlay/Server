@@ -168,8 +168,9 @@ namespace GenOnlineService.Controllers.LoginWithToken
 					}
 				}
 			}
-			catch
+			catch (Exception ex)
 			{
+				ErrorReports.CaptureFromRequest(ex);
 				return result;
 			}
 

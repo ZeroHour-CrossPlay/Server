@@ -47,8 +47,9 @@ namespace GenOnlineService.Controllers
 				Response.StatusCode = (int)HttpStatusCode.OK;
 				return strFileData;
 			}
-			catch
+			catch (Exception ex)
 			{
+				SentrySdk.CaptureException(ex);
 				Response.StatusCode = (int)HttpStatusCode.InternalServerError;
 				return null;
 			}

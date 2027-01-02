@@ -517,6 +517,7 @@ namespace GenOnlineService
 					catch (Exception ex)
 					{
 						Console.WriteLine($"[WARN] Failed to record in-game abandon for user {user_id}: {ex.Message}");
+						SentrySdk.CaptureException(ex);
 					}
 				}
 			}
@@ -695,9 +696,9 @@ namespace GenOnlineService
 					Console.WriteLine("Error: Could not find shared data for user {0} when deleting session", userID);
 				}
 			}
-			catch
+			catch (Exception ex)
 			{
-
+				SentrySdk.CaptureException(ex);
 			}
 
 			return m_dictUserSessions[sessionType].Remove(userID, out var itemRemoved);
@@ -1311,6 +1312,7 @@ namespace GenOnlineService
 			catch (Exception ex)
 			{
 				Console.WriteLine($"[WebSocket] Send loop failed for {m_UserID}: {ex}");
+				SentrySdk.CaptureException(ex);
 			}
 		}
 
@@ -2465,10 +2467,11 @@ namespace GenOnlineService
 
 						return null;
 					}
+					response.EnsureSuccessStatusCode();
 				}
-				catch
+				catch (Exception ex)
 				{
-
+					SentrySdk.CaptureException(ex);
 				}
 			}
 

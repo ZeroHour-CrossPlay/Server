@@ -1181,10 +1181,10 @@ namespace GenOnlineService.Controllers
 					}
 				}
 			}
-			catch
+			catch (Exception ex)
 			{
+				ErrorReports.CaptureFromRequest(ex);
 				// swallow per-message exceptions to avoid killing the loop
-				// you can add Sentry logging here if desired
 			}
 		}
 	}

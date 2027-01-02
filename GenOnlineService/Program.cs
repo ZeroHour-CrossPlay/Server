@@ -743,8 +743,9 @@ namespace GenOnlineService
 					}
 				}
 			}
-			catch
+			catch (Exception ex)
 			{
+				SentrySdk.CaptureException(ex);
 				context.Fail("Failed Validation #9");
 			}
 
