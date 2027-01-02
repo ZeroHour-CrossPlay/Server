@@ -57,6 +57,7 @@ services:
       # Errors also go to this OpenTelemetry collector (OTLP/HTTP), if set.
       OTEL_SERVICE_NAME: ZeroHourServer
       OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: ${ERROR_COLLECTOR:-}
+      OTEL_DOTNET_EXPERIMENTAL_OTLP_RETRY: in_memory
     volumes:
       # Your own web pages, optional: index.html, privacy/index.html, imprint/index.html.
       - ./site:/app/wwwroot:ro

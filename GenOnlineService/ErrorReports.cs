@@ -19,6 +19,7 @@
 using OpenTelemetry.Exporter;
 using OpenTelemetry.Logs;
 using Sentry;
+using System.Data.Common;
 
 namespace GenOnlineService
 {
@@ -98,7 +99,9 @@ namespace GenOnlineService
 		/// <summary>False for an error from the same place that was reported recently; some code runs up to 200 times a second.</summary>
 		private static bool IsDue(Exception exception)
 		{
-			string error = exception.GetBaseException().GetType() + exception.StackTrace;
+			// The state tells a missing table from a duplicate entry, which fail in the same place.
+			Exception cause = exception.GetBaseException();
+			string error = $"{cause.GetType()} {(cause as DbException)?.SqlState} {cause.StackTrace} {exception.StackTrace}";
 			DateTime now = DateTime.UtcNow;
 			lock (s_reportedAt)
 			{

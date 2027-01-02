@@ -1533,6 +1533,8 @@ namespace GenOnlineService
 				await TokenRevocationManager.Initialize(factory, db);
 			}
 
+			// The timers keep running into services that are already gone.
+			app.Lifetime.ApplicationStopped.Register(SentrySdk.Close);
 			app.Run();
 
 		}
