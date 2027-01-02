@@ -28,6 +28,11 @@ namespace GenOnlineService
 		// Never contacted: BeforeSend discards every event while there is no real Sentry project.
 		private const string c_unusedDsn = "https://unused@localhost/1";
 
+		// A lasting error is repeated, because the collector's readers may only see the last hours.
+		private static readonly TimeSpan c_reportAgainAfter = TimeSpan.FromHours(6);
+
+		private static readonly Dictionary<string, DateTime> s_reportedAt = new();
+
 		public static void Configure(WebApplicationBuilder builder)
 		{
 			string? address = builder.Configuration["OTEL_EXPORTER_OTLP_LOGS_ENDPOINT"];
@@ -77,7 +82,7 @@ namespace GenOnlineService
 				options.SendClientReports = false;
 				options.SetBeforeSend(sentryEvent =>
 				{
-					if (sentryEvent.Exception != null)
+					if (sentryEvent.Exception != null && IsDue(sentryEvent.Exception))
 					{
 						logger.LogError(sentryEvent.Exception, "{Message}", sentryEvent.Exception.Message);
 					}
@@ -88,6 +93,22 @@ namespace GenOnlineService
 			// Disposing sends what is still waiting. Added after Sentry's own handler, which reports the crash.
 			AppDomain.CurrentDomain.UnhandledException += (_, _) => reports.Dispose();
 			AppDomain.CurrentDomain.ProcessExit += (_, _) => reports.Dispose();
+		}
+
+		/// <summary>False for an error from the same place that was reported recently; some code runs up to 200 times a second.</summary>
+		private static bool IsDue(Exception exception)
+		{
+			string error = exception.GetBaseException().GetType() + exception.StackTrace;
+			DateTime now = DateTime.UtcNow;
+			lock (s_reportedAt)
+			{
+				if (s_reportedAt.TryGetValue(error, out DateTime reportedAt) && now - reportedAt < c_reportAgainAfter)
+				{
+					return false;
+				}
+				s_reportedAt[error] = now;
+				return true;
+			}
 		}
 	}
 }
