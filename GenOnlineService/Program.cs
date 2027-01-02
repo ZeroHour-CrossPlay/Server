@@ -1260,7 +1260,6 @@ namespace GenOnlineService
 
 			var app = builder.Build();
 			ServiceLocator.Services = app.Services;
-			ErrorReports.Start(app);
 
 			if (bUseBuiltinRateLimiter)
 			{
