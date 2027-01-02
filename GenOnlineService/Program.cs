@@ -948,6 +948,8 @@ namespace GenOnlineService
 				});
 			}
 
+			ErrorReports.Configure(builder);
+
 			S3CredentialManager.Initialize();
 
 
@@ -1258,6 +1260,7 @@ namespace GenOnlineService
 
 			var app = builder.Build();
 			ServiceLocator.Services = app.Services;
+			ErrorReports.Start(app);
 
 			if (bUseBuiltinRateLimiter)
 			{

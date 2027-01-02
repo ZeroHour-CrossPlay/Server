@@ -54,6 +54,9 @@ services:
       TURN__token: ${TURN_TOKEN:-}
       TURN__token_ttl: 14400
       DOTNET_gcServer: "0"
+      # Errors also go to this OpenTelemetry collector (OTLP/HTTP), if set.
+      OTEL_SERVICE_NAME: ZeroHourServer
+      OTEL_EXPORTER_OTLP_LOGS_ENDPOINT: ${ERROR_COLLECTOR:-}
     volumes:
       # Your own web pages, optional: index.html, privacy/index.html, imprint/index.html.
       - ./site:/app/wwwroot:ro
