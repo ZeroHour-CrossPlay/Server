@@ -1348,6 +1348,7 @@ namespace GenOnlineService
 				catch (Exception ex)
 				{
 					Console.WriteLine($"[timerCleanup] Exception: {ex}");
+					SentrySdk.CaptureException(ex);
 				}
 				finally
 				{
@@ -1371,6 +1372,7 @@ namespace GenOnlineService
 					catch (Exception ex)
 					{
 						Console.WriteLine($"[timerTick lobby] Exception: {ex}");
+						SentrySdk.CaptureException(ex);
 					}
 					finally
 					{
@@ -1396,6 +1398,7 @@ namespace GenOnlineService
                     catch (Exception ex)
                     {
                         Console.WriteLine($"[cleanupTick lobby] Exception: {ex}");
+                        SentrySdk.CaptureException(ex);
                     }
                     finally
                     {
@@ -1419,6 +1422,7 @@ namespace GenOnlineService
 					catch (Exception ex)
 					{
 						Console.WriteLine($"[timerTick matchmaking] Exception: {ex}");
+						SentrySdk.CaptureException(ex);
 					}
 					finally
 					{
@@ -1441,6 +1445,7 @@ namespace GenOnlineService
 					catch (Exception ex)
 					{
 						Console.WriteLine($"[timerTick rooms] Exception: {ex}");
+						SentrySdk.CaptureException(ex);
 					}
 					finally
 					{
@@ -1468,6 +1473,7 @@ namespace GenOnlineService
 					catch (Exception ex)
 					{
 						Console.WriteLine($"[timerTick dailystats] Exception: {ex}");
+						SentrySdk.CaptureException(ex);
 					}
 					finally
 					{
@@ -1495,6 +1501,7 @@ namespace GenOnlineService
 					catch (Exception ex)
 					{
 						Console.WriteLine($"[timerTick tokenrevocation] Exception: {ex}");
+						SentrySdk.CaptureException(ex);
 					}
 					finally
 					{
